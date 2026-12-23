@@ -252,12 +252,17 @@ export function act(s,a){ // führt eine Aktion aus; gibt Ereignisse oder {err}
   else if(w.one){q.inv.splice(a.i,1);for(const z of zs)hurtZ(z,99)}
   else{const n=shots(q,w),need=Math.max(2,w.h-(has(q,'sharp')?1:0)),p=w.p+(has(q,'power')?1:0),dm=w.dm||1,x=w.x||0;e.n=need;
    if(w.am&&q.am){if(--q.am[e.w]<=0){delete q.am[e.w];q.inv.splice(a.i,1);e.leer=1}}
-   if(Array.isArray(a.fp)){ // Ergebnis des Reaktionskampfs: [[id, 1 Treffer | 2 Volltreffer], …]
+   if(Array.isArray(a.fp)&&Array.isArray(a.w?.d)){ // selbst geworfene Würfel: ab „need“ ein Treffer, jede 6 ein Volltreffer
+    const D=a.w.d.slice(0,n).map(v=>Math.max(1,Math.min(6,v|0)));e.d=D;e.fp=1;let m=D.filter(v=>v>=need).length*(1+x),six=D.filter(v=>v===6).length;
+    for(const h of a.fp.slice(0,80)){const z=zs.find(z=>z.id===h?.[0]);let c=h?.[1]===2&&six>0?2:1;if(!z||z.hp<=0||m<=0)continue;if(p+c-1<Z[z.k].arm)continue;if(c===2)six--;m--;hurtZ(z,dm*c)}
+    if(a.w.b)e.b=1}
+   else if(Array.isArray(a.fp)){ // Ergebnis des Reaktionskampfs: [[id, 1 Treffer | 2 Volltreffer], …]
     e.fp=1;let m=cap(q,w);for(const h of a.fp.slice(0,60)){const z=zs.find(z=>z.id===h?.[0]),c=h?.[1]===2?2:1;if(!z||z.hp<=0||m<=0)continue;if(p+c-1<Z[z.k].arm)continue;m--;hurtZ(z,dm*c)}}
    else{let hit=0;for(let i=0;i<n;i++){const r=1+Math.floor(rnd(s)*6);e.d.push(r);if(r>=need)hit++}
     const or=mel?'krbw':'rkbw';hit*=1+x;zs=zs.filter(z=>p>=Z[z.k].arm).sort((a,b)=>or.indexOf(a.k)-or.indexOf(b.k));if(!zs.length&&hit)e.weak=1;
     for(const z of zs){while(hit>0&&z.hp>0){hurtZ(z,dm);hit--}if(!hit)break}}}
-  if(w.l&&!(has(q,'quiet')))noisy(s,ev,q.x,q.y);if(q._g){gain(s,ev,q,q._g);delete q._g}break}
+  if(w.l&&!(has(q,'quiet')))noisy(s,ev,q.x,q.y);if(q._g){gain(s,ev,q,q._g);delete q._g}
+  if(e.b){const h=[];hurt(s,h,q,1);ev.push({t:'zatk',s:q.i,z:[],d:1,dn:h.length?1:0},...h)}break}
  case'search':{const t=canSearch(s,q);if(!t)return E('Hier gibt es gerade nichts zu durchsuchen');C(1);q.se=1;ev.push({t:'search',s:q.i,k:t});
   if(t==='car'){const c=s.cars.find(c=>c.x===q.x&&c.y===q.y&&!c.used);c.used=1;give(s,ev,q,loot(s,q,c.k==='police'));if(c.k==='police')give(s,ev,q,loot(s,q,1))}
   else{const n=(has(q,'search')?2:1)+(q.inv.includes('lamp')?1:0);const arm=/Waffen|Polizei/.test(mapOf(s).names[cell(mapOf(s),q.x,q.y)]);for(let i=0;i<n;i++)give(s,ev,q,loot(s,q,arm))}break}
